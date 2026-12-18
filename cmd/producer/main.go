@@ -75,7 +75,17 @@ func run() error {
 		}
 		batch = append(batch, msg)
 	}
-	if err := writer.WriteMessages(ctx, batch...); err != nil {
+	// Right after the topic is auto-created, leaders are not elected yet and the
+	// first write fails with "Unknown Topic Or Partition": retry for a while.
+	var err error
+	for attempt := 1; attempt <= 15; attempt++ {
+		if err = writer.WriteMessages(ctx, batch...); err == nil {
+			break
+		}
+		log.Printf("write failed (attempt %d): %v", attempt, err)
+		time.Sleep(time.Second)
+	}
+	if err != nil {
 		return err
 	}
 	log.Printf("sent %d events to %s", *n, *topic)
