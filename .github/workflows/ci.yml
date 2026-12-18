@@ -67,6 +67,18 @@ jobs:
           name: bench
           path: bench.txt
 
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+      - run: |
+          helm lint deploy/helm/go-notify -f deploy/helm/go-notify/values-dev.yaml
+          helm lint deploy/helm/go-notify -f deploy/helm/go-notify/values-prod.yaml
+          helm template go-notify deploy/helm/go-notify -f deploy/helm/go-notify/values-prod.yaml > /dev/null
+
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -80,3 +92,34 @@ jobs:
           tags: go-notify:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  kind:
+    # The chart in a real cluster: install, deliver events, rolling update, rollback.
+    if: github.event_name == 'push'
+    needs: [test, helm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: go-notify
+      - run: ./scripts/kind-deploy.sh
+      - run: ./scripts/kind-demo.sh
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Pods'; echo '```'; cat results/pods.txt 2>/dev/null; echo '```'
+            echo '### Webhook sink'; echo '```'; cat results/sink-stats.json 2>/dev/null; echo '```'
+            echo '### helm history'; echo '```'; cat results/helm-history.txt 2>/dev/null; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: kubectl get pods -A; kubectl logs deploy/go-notify --tail=100 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kind
+          path: results/
