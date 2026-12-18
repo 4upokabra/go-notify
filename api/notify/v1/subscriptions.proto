@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package notify.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/4upokabra/go-notify/gen/notify/v1;notifyv1";
+
+// Where a notification goes.
+enum Channel {
+  CHANNEL_UNSPECIFIED = 0;
+  CHANNEL_TELEGRAM = 1; // target: chat id
+  CHANNEL_WEBHOOK = 2;  // target: https URL
+}
+
+// A user wants to hear about events of one video.
+message Subscription {
+  string id = 1;
+  string user_id = 2;
+  string video_id = 3;
+  // Empty means every event type.
+  repeated string event_types = 4;
+  Channel channel = 5;
+  string target = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateSubscriptionRequest {
+  string user_id = 1;
+  string video_id = 2;
+  repeated string event_types = 3;
+  Channel channel = 4;
+  string target = 5;
+}
+
+// Each RPC has its own response type (buf STANDARD lint): a field can be
+// added to one response later without touching the others.
+message CreateSubscriptionResponse {
+  Subscription subscription = 1;
+}
+
+message GetSubscriptionRequest {
+  string id = 1;
+}
+
+message GetSubscriptionResponse {
+  Subscription subscription = 1;
+}
+
+message ListSubscriptionsRequest {
+  string user_id = 1;
+  int32 page_size = 2;
+  // Opaque cursor from the previous page.
+  string page_token = 3;
+}
+
+message ListSubscriptionsResponse {
+  repeated Subscription subscriptions = 1;
+  string next_page_token = 2;
+}
+
+message UpdateSubscriptionRequest {
+  string id = 1;
+  repeated string event_types = 2;
+  string target = 3;
+}
+
+message UpdateSubscriptionResponse {
+  Subscription subscription = 1;
+}
+
+message DeleteSubscriptionRequest {
+  string id = 1;
+}
+
+message DeleteSubscriptionResponse {}
+
+service SubscriptionService {
+  rpc CreateSubscription(CreateSubscriptionRequest) returns (CreateSubscriptionResponse);
+  rpc GetSubscription(GetSubscriptionRequest) returns (GetSubscriptionResponse);
+  rpc ListSubscriptions(ListSubscriptionsRequest) returns (ListSubscriptionsResponse);
+  rpc UpdateSubscription(UpdateSubscriptionRequest) returns (UpdateSubscriptionResponse);
+  rpc DeleteSubscription(DeleteSubscriptionRequest) returns (DeleteSubscriptionResponse);
+}
