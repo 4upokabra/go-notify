@@ -1,0 +1,22 @@
+replicaCount: 3
+config:
+  KAFKA_BROKERS: kafka-0.kafka:9092,kafka-1.kafka:9092,kafka-2.kafka:9092
+  WORKERS: "12"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4317
+secret:
+  existingSecret: go-notify-secrets   # managed outside the chart
+resources:
+  requests:
+    cpu: 250m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  # More replicas than partitions do nothing: each partition has one consumer.
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2

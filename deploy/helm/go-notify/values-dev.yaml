@@ -1,0 +1,15 @@
+# kind / local cluster: image loaded with `kind load`, one replica, no HPA.
+image:
+  repository: go-notify
+  tag: dev
+  pullPolicy: Never
+replicaCount: 1
+config:
+  WORKERS: "4"
+secret:
+  databaseUrl: postgres://notify:notify@postgres:5432/notify?sslmode=disable
+  webhookSecret: dev-secret
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi

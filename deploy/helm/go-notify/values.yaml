@@ -1,0 +1,67 @@
+# Defaults; environments override them in values-dev.yaml / values-prod.yaml.
+image:
+  repository: ghcr.io/4upokabra/go-notify
+  tag: ""            # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+# Rolling update: a new pod must be Ready before an old one goes away.
+strategy:
+  maxSurge: 1
+  maxUnavailable: 0
+
+podAnnotations: {}
+
+service:
+  type: ClusterIP
+  httpPort: 8080
+  grpcPort: 9090
+
+# Non-secret settings -> ConfigMap
+config:
+  KAFKA_BROKERS: kafka:9092
+  KAFKA_TOPIC: events
+  KAFKA_GROUP: go-notify
+  KAFKA_DLQ_TOPIC: events.dlq
+  WORKERS: "8"
+  MAX_ATTEMPTS: "5"
+  RETRY_BASE: 200ms
+  RETRY_MAX: 10s
+  SHUTDOWN_TIMEOUT: 20s
+  OTEL_EXPORTER_OTLP_ENDPOINT: ""
+
+# Secret settings -> Secret. In production set existingSecret and manage the
+# values outside the chart (External Secrets, Sealed Secrets, Vault).
+secret:
+  existingSecret: ""
+  databaseUrl: ""
+  telegramToken: ""
+  webhookSecret: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+# Longer than SHUTDOWN_TIMEOUT: in-flight deliveries finish before SIGKILL.
+terminationGracePeriodSeconds: 30
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
