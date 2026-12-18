@@ -36,4 +36,47 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go test -race -tags integration ./...
+      - name: Unit and integration tests (testcontainers), race detector, coverage
+        run: |
+          go test -race -tags integration -coverpkg=./internal/... -coverprofile=cover.out ./... 2>&1 | tee test.txt
+          total=$(go tool cover -func=cover.out | tail -1 | awk '{print $3}')
+          echo "### Coverage of internal/...: $total" >> "$GITHUB_STEP_SUMMARY"
+          go tool cover -func=cover.out | grep -v "100.0%" | tail -25 > coverage.txt
+          awk -v t="${total%\%}" 'BEGIN { exit !(t >= 70) }' || { echo "coverage $total < 70%"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: |
+            cover.out
+            coverage.txt
+            test.txt
+
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          go test -run='^$' -bench=. -benchmem -count=3 ./... | tee bench.txt
+          { echo '### Benchmarks'; echo '```'; grep -E '^(Benchmark|goos|cpu)' bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: bench.txt
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: go-notify:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
