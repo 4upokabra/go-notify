@@ -1,0 +1,38 @@
+run:
+  timeout: 5m
+  build-tags: [integration]
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - gosimple
+    - ineffassign
+    - bodyclose       # unclosed HTTP response bodies leak connections
+    - contextcheck
+    - errorlint       # errors.Is/As instead of == on wrapped errors
+    - gocritic
+    - gosec
+    - misspell
+    - noctx           # HTTP requests without a context
+    - revive
+    - unconvert
+    - gofmt
+    - goimports
+
+linters-settings:
+  goimports:
+    local-prefixes: github.com/4upokabra/go-notify
+  revive:
+    rules:
+      - name: exported
+        disabled: true
+
+issues:
+  exclude-dirs:
+    - gen
+  exclude-rules:
+    - path: _test\.go
+      linters: [gosec, noctx, bodyclose]
