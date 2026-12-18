@@ -1,0 +1,7 @@
+go-notify {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}".
+
+  kubectl port-forward svc/{{ include "go-notify.fullname" . }} 8080:{{ .Values.service.httpPort }}
+  curl localhost:8080/readyz
+
+Roll back to the previous release:
+  helm rollback {{ .Release.Name }}

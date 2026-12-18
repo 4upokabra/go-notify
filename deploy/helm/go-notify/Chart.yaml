@@ -1,0 +1,6 @@
+apiVersion: v2
+name: go-notify
+description: Notifications from Kafka events to Telegram and webhooks
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
