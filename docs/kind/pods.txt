@@ -1,0 +1,5 @@
+NAME                           READY   STATUS    RESTARTS   AGE   IP           NODE                      NOMINATED NODE   READINESS GATES
+go-notify-658f498c86-n5d5c     1/1     Running   0          20s   10.244.0.8   go-notify-control-plane   <none>           <none>
+kafka-85cf5fdd46-c4xzr         1/1     Running   0          32s   10.244.0.6   go-notify-control-plane   <none>           <none>
+postgres-6f9dbd6946-2fwgw      1/1     Running   0          32s   10.244.0.5   go-notify-control-plane   <none>           <none>
+webhook-sink-db8845998-7mwsv   1/1     Running   0          32s   10.244.0.7   go-notify-control-plane   <none>           <none>
