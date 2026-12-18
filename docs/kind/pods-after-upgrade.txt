@@ -1,0 +1,5 @@
+NAME                         READY   STATUS        RESTARTS   AGE
+go-notify-658f498c86-kgrvg   1/1     Terminating   0          6s
+go-notify-658f498c86-n5d5c   1/1     Terminating   0          26s
+go-notify-cd6856997-8qrmg    1/1     Running       0          6s
+go-notify-cd6856997-l26bz    1/1     Running       0          3s
