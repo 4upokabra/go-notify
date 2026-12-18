@@ -1,0 +1,3 @@
+NAME                         READY   STATUS        RESTARTS   AGE
+go-notify-658f498c86-jswtn   1/1     Running       0          5s
+go-notify-cd6856997-8qrmg    1/1     Terminating   0          11s
