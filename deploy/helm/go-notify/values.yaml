@@ -61,6 +61,8 @@ podDisruptionBudget:
 
 securityContext:
   runAsNonRoot: true
+  runAsUser: 65532    # distroless "nonroot"
+  runAsGroup: 65532
   readOnlyRootFilesystem: true
   allowPrivilegeEscalation: false
   capabilities:
